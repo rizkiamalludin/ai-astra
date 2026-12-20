@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Atom, ChevronDown, Command, Menu, MessageSquare, Plus, Search, Settings2, Sparkles, X } from "lucide-react";
+import { ArrowUp, Atom, ChevronDown, Command, Menu, MessageSquare, Plus, Search, Settings2, Sparkles, X } from "lucide-react";
 
 type Message = { id: string; role: "user" | "assistant"; content: string };
 const starters = [
@@ -67,7 +67,7 @@ export default function Home() {
       <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
         <div className="side-top">
           <a className="brand" href="#" onClick={(e) => { e.preventDefault(); reset(); }}>
-            <span className="brand-mark"><Sparkles size={19} strokeWidth={1.8} /></span><span>ASTRA</span>
+            <span className="brand-mark"><Sparkles size={19} strokeWidth={1.8} /></span><span>ORION</span>
           </a>
           <button className="icon-button mobile-close" onClick={() => setSidebarOpen(false)} aria-label="Tutup menu"><X size={18} /></button>
         </div>
@@ -77,16 +77,16 @@ export default function Home() {
         <button className="nav-item" onClick={() => setError("Fitur pencarian percakapan akan tersedia setelah penyimpanan riwayat diaktifkan.")}><Search size={16} /> Cari percakapan</button>
         <div className="side-bottom">
           <div className="profile">
-            <div className="avatar">A</div><div className="profile-copy"><strong>ASTRA Workspace</strong><small>Personal space</small></div><Settings2 size={16} className="profile-settings" />
+            <div className="avatar">A</div><div className="profile-copy"><strong>ORION Workspace</strong><small>Personal space</small></div><Settings2 size={16} className="profile-settings" />
           </div>
-          <div className="side-version">ASTRA PREVIEW <span>v0.1</span></div>
+          <div className="side-version">ORION PREVIEW <span>v0.1</span></div>
         </div>
       </aside>
       {sidebarOpen && <button className="scrim" aria-label="Tutup menu" onClick={() => setSidebarOpen(false)} />}
       <section className="main-panel">
         <header className="topbar">
           <div className="top-left"><button className="icon-button mobile-menu" onClick={() => setSidebarOpen(true)} aria-label="Buka menu"><Menu size={19} /></button><span className="workspace-label">Workspace</span><span className="crumb">/</span><span className="current-page">New chat</span><ChevronDown size={14} className="muted-icon" /></div>
-          <div className="top-right"><span className="status-indicator" /> <span>ASTRA AI</span><button className="top-avatar" aria-label="Profil">A</button></div>
+          <div className="top-right"><span className="status-indicator" /> <span>ORION AI</span><button className="top-avatar" aria-label="Profil">A</button></div>
         </header>
         <div className={`conversation ${messages.length ? "has-messages" : ""}`}>
           {messages.length === 0 ? (
@@ -99,17 +99,17 @@ export default function Home() {
             </div>
           ) : (
             <div className="message-list">
-              {messages.map((message) => <article className={`message message-${message.role}`} key={message.id}><div className={`message-avatar ${message.role}`}>{message.role === "assistant" ? <Sparkles size={16} /> : "K"}</div><div className="message-body"><div className="message-author">{message.role === "assistant" ? "ASTRA" : "You"} <span>{message.role === "assistant" ? "AI ASSISTANT" : "MESSAGE"}</span></div><p>{message.content}</p></div></article>)}
-              {busy && <article className="message message-assistant"><div className="message-avatar assistant"><Sparkles size={16} /></div><div className="message-body"><div className="message-author">ASTRA <span>THINKING</span></div><div className="typing"><i /><i /><i /></div></div></article>}
+              {messages.map((message) => <article className={`message message-${message.role}`} key={message.id}><div className={`message-avatar ${message.role}`}>{message.role === "assistant" ? <Sparkles size={16} /> : "K"}</div><div className="message-body"><div className="message-author">{message.role === "assistant" ? "ORION" : "You"} <span>{message.role === "assistant" ? "AI ASSISTANT" : "MESSAGE"}</span></div><p>{message.content}</p></div></article>)}
+              {busy && <article className="message message-assistant"><div className="message-avatar assistant"><Sparkles size={16} /></div><div className="message-body"><div className="message-author">ORION <span>THINKING</span></div><div className="typing"><i /><i /><i /></div></div></article>}
               <div ref={bottomRef} />
             </div>
           )}
         </div>
         <div className="composer-wrap">
           {error && <div className="error-message">{error}</div>}
-          {demo && <div className="demo-note">Mode demo · Hubungkan Core Engine untuk mengaktifkan AI.</div>}
+          {demo && <div className="demo-note">Mode demo · Hubungkan Core Engine untuk mengaktifkan ORION AI.</div>}
           <form className="composer" onSubmit={submit}>
-            <textarea ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }} placeholder="Tanyakan apa saja kepada ASTRA..." rows={1} maxLength={12000} aria-label="Tulis pesan" />
+            <textarea ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }} placeholder="Tanyakan apa saja kepada ORION..." rows={1} maxLength={12000} aria-label="Tulis pesan" />
             <div className="composer-bottom"><span className="composer-hint"><Command size={12} /> Enter untuk kirim <span className="hint-divider">·</span> Shift + Enter untuk baris baru</span><button className="send-button" type="submit" disabled={!input.trim() || busy} aria-label="Kirim pesan">{busy ? <span className="button-loader" /> : <ArrowUp size={18} />}</button></div>
           </form>
           <p className="disclaimer">ASTRA dapat membuat kesalahan. Periksa kembali informasi penting.</p>
