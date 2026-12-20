@@ -20,7 +20,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Pesan tidak valid atau terlalu panjang." }, { status: 400 });
   }
 
-  const endpoint = process.env.ASTRA_CORE_ENGINE_URL;
+  const endpoint = process.env.ORION_CORE_ENGINE_URL || process.env.ASTRA_CORE_ENGINE_URL;
   if (!endpoint) {
     return NextResponse.json({
       reply: "Mode demo ORION AI aktif. Mesin AI belum terhubung. Atur endpoint Core Engine pada environment server untuk mengaktifkan jawaban AI.",
