@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ASTRA — Your thinking space",
-  description: "AI assistant untuk berpikir, belajar, dan membangun sesuatu.",
+  title: "ORION AI — Think Beyond the Possible",
+  description: "Asisten AI untuk belajar, berpikir, riset, dan berkarya.",
   icons: { icon: "/icon.svg" },
 };
 
