@@ -112,7 +112,7 @@ export default function Home() {
             <textarea ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }} placeholder="Tanyakan apa saja kepada ORION..." rows={1} maxLength={12000} aria-label="Tulis pesan" />
             <div className="composer-bottom"><span className="composer-hint"><Command size={12} /> Enter untuk kirim <span className="hint-divider">·</span> Shift + Enter untuk baris baru</span><button className="send-button" type="submit" disabled={!input.trim() || busy} aria-label="Kirim pesan">{busy ? <span className="button-loader" /> : <ArrowUp size={18} />}</button></div>
           </form>
-          <p className="disclaimer">ASTRA dapat membuat kesalahan. Periksa kembali informasi penting.</p>
+          <p className="disclaimer">ORION AI dapat membuat kesalahan. Periksa kembali informasi penting.</p>
         </div>
       </section>
     </main>
