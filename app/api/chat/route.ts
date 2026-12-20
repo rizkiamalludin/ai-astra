@@ -23,26 +23,41 @@ export async function POST(request: Request) {
   const endpoint = process.env.ASTRA_CORE_ENGINE_URL;
   if (!endpoint) {
     return NextResponse.json({
-      reply: "Mode demo ASTRA aktif. Antarmuka sudah berjalan, tetapi mesin AI belum terhubung. Tambahkan ASTRA_CORE_ENGINE_URL pada environment server untuk mengaktifkan respons dari Core Engine.",
+      reply: "Mode demo ORION AI aktif. Mesin AI belum terhubung. Atur endpoint Core Engine pada environment server untuk mengaktifkan jawaban AI.",
       demo: true,
     });
   }
 
+  const conversation = messages
+    .map(({ role, content }) => `${role === "user" ? "Pengguna" : "ORION AI"}: ${content}`)
+    .join("\n\n");
+
   try {
     const upstream = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages }),
+      headers: { "Content-Type": "application/json", "Accept": "text/plain, application/json" },
+      body: JSON.stringify({ message: conversation }),
       cache: "no-store",
       signal: AbortSignal.timeout(30000),
     });
     if (!upstream.ok) {
       return NextResponse.json({ error: "Core Engine sedang tidak dapat memproses permintaan." }, { status: 502 });
     }
-    const data: unknown = await upstream.json();
-    const record = data as Record<string, unknown>;
-    const reply = typeof record.reply === "string" ? record.reply : typeof record.response === "string" ? record.response : typeof record.text === "string" ? record.text : null;
-    if (!reply) return NextResponse.json({ error: "Format respons Core Engine tidak dikenali." }, { status: 502 });
+
+    const responseText = await upstream.text();
+    let reply = responseText.trim();
+    try {
+      const parsed: unknown = JSON.parse(responseText);
+      if (parsed && typeof parsed === "object") {
+        const record = parsed as Record<string, unknown>;
+        const candidate = [record.reply, record.response, record.text].find((value) => typeof value === "string");
+        if (typeof candidate === "string") reply = candidate.trim();
+      }
+    } catch {
+      // Make WebhookRespond currently returns plain text.
+    }
+
+    if (!reply) return NextResponse.json({ error: "Core Engine mengembalikan jawaban kosong." }, { status: 502 });
     return NextResponse.json({ reply, demo: false });
   } catch {
     return NextResponse.json({ error: "Koneksi ke Core Engine gagal atau melewati batas waktu." }, { status: 502 });
