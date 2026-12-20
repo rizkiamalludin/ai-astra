@@ -4,6 +4,13 @@ export const runtime = "nodejs";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
+function rejectUnverifiableDownloadLinks(reply: string): string {
+  if (/sandbox:\/\/mnt\/data|sandbox:\/|\/mnt\/data\//i.test(reply)) {
+    return "ORION belum dapat menyediakan tautan unduhan yang valid. Sistem belum memverifikasi bahwa file benar-benar dibuat dan tersimpan pada penyimpanan yang dapat diakses pengguna. Silakan coba lagi setelah fitur pembuatan dan penyimpanan file tersedia.";
+  }
+  return reply;
+}
+
 export async function POST(request: Request) {
   let body: { messages?: ChatMessage[] };
   try {
@@ -58,7 +65,7 @@ export async function POST(request: Request) {
     }
 
     if (!reply) return NextResponse.json({ error: "Core Engine mengembalikan jawaban kosong." }, { status: 502 });
-    return NextResponse.json({ reply, demo: false });
+    return NextResponse.json({ reply: rejectUnverifiableDownloadLinks(reply), demo: false });
   } catch {
     return NextResponse.json({ error: "Koneksi ke Core Engine gagal atau melewati batas waktu." }, { status: 502 });
   }
