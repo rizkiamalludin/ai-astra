@@ -7,6 +7,8 @@ export async function GET(
   request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
+  void request;
+
   try {
     const { id } = await context.params;
     const supabase = await createSupabaseServerClient();
