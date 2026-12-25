@@ -131,6 +131,9 @@ create policy "Users can manage own model configs"
 create policy "Users can read own usage logs"
   on public.usage_logs for select to authenticated
   using ((select auth.uid()) = user_id);
+create policy "Users can insert own usage logs"
+  on public.usage_logs for insert to authenticated
+  with check ((select auth.uid()) = user_id);
 
 create policy "Users can read own memories"
   on public.user_memories for select to authenticated
@@ -146,10 +149,15 @@ create policy "Users can delete own memories"
   on public.user_memories for delete to authenticated
   using ((select auth.uid()) = user_id);
 
-create or replace function public.handle_new_user()
+-- The auth trigger needs elevated insert privileges, but its function is private
+-- and cannot be executed directly by anon/authenticated users.
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+
+create or replace function private.handle_new_user()
 returns trigger
 language plpgsql
-security invoker
+security definer
 set search_path = ''
 as $$
 begin
@@ -168,6 +176,9 @@ begin
 end;
 $$;
 
-create or replace trigger on_auth_user_created
+revoke all on function private.handle_new_user() from public, anon, authenticated;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
   after insert on auth.users
-  for each row execute procedure public.handle_new_user();
+  for each row execute function private.handle_new_user();
