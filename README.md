@@ -1,6 +1,6 @@
-# AI ASTRA
+# ORION AI
 
-AI ASTRA is a responsive AI chat interface built with Next.js App Router, React 19, TypeScript, and Tailwind CSS v4.
+ORION AI is a responsive AI chat interface built with Next.js App Router, React 19, TypeScript, and Tailwind CSS v4.
 
 ## Run locally
 
@@ -11,15 +11,15 @@ npm run dev
 
 Open http://localhost:3000.
 
-## Connect the AI Core Engine
+## Connect the ORION Core Engine
 
 The chat API runs on the server at `/api/chat`. Set this environment variable in the deployment environment:
 
 ```bash
-ASTRA_CORE_ENGINE_URL=https://your-secure-core-engine-endpoint
+ORION_CORE_ENGINE_URL=https://your-secure-core-engine-endpoint
 ```
 
-The endpoint must accept a POST request with JSON `{ "messages": [{ "role": "user" | "assistant", "content": "..." }] }` and return JSON containing a string field named `reply`, `response`, or `text`.
+The endpoint must accept a POST request with JSON containing a `message` string and return either plain text or JSON containing a string field named `reply`, `response`, or `text`.
 
 Without the environment variable, the app clearly displays demo mode. The endpoint URL is never exposed to the browser.
 
@@ -29,4 +29,4 @@ Before public launch, secure the Core Engine endpoint with authentication and re
 
 ## Deploy
 
-Import this repository into Vercel, configure the environment variable, and deploy.
+Import this repository into Vercel, configure `ORION_CORE_ENGINE_URL`, and deploy.
