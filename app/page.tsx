@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { ArrowUp, Atom, ChevronDown, Command, Menu, MessageSquare, Plus, Settings2, Sparkles, X } from "lucide-react";
 
-type Message = { id: string; role: "user" | "assistant"; content: string };\ntype Conversation = { id: string; title: string; updated_at: string };
+type Message = { id: string; role: "user" | "assistant"; content: string };
+type Conversation = { id: string; title: string; updated_at: string };
 
 const starters = [
   { icon: "✳", title: "Jelaskan konsep sulit", detail: "Uraikan topik rumit dengan sederhana." },
@@ -17,7 +18,8 @@ export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
-  const [conversationId, setConversationId] = useState<string | null>(null);\n  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [conversationId, setConversationId] = useState<string | null>(null);
+  const [conversations, setConversations] = useState<Conversation[]>([]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [error, setError] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -83,12 +85,18 @@ export default function Home() {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({\n          messages: next.map(({ role, content }) => ({ role, content })),\n          conversationId,\n        }),
+        body: JSON.stringify({
+          messages: next.map(({ role, content }) => ({ role, content })),
+          conversationId,
+        }),
       });
       const data = await response.json();
+      if (typeof data.conversationId === "string") {
+        setConversationId(data.conversationId);
+      }
       if (!response.ok) throw new Error(data.error || "Terjadi kesalahan.");
-      if (typeof data.conversationId === "string") {\n        setConversationId(data.conversationId);\n      }
       setMessages((current) => [...current, { id: crypto.randomUUID(), role: "assistant", content: data.reply }]);
+      await loadConversations();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Permintaan gagal. Coba lagi.");
     } finally {
@@ -122,7 +130,21 @@ export default function Home() {
         <button className="new-chat" onClick={reset}><Plus size={17} /> Percakapan baru <span>⌘ K</span></button>
         <div className="side-label">RUANG KERJA</div>
         <button className="nav-item active"><MessageSquare size={16} /> Chat <span className="nav-dot" /></button>
-        <div className="side-label history-heading">RIWAYAT PERCAKAPAN</div>\n        <div className="history-list">\n          {conversations.length === 0 ? (\n            <p className="history-empty">Belum ada percakapan tersimpan.</p>\n          ) : conversations.map((conversation) => (\n            <button\n              className={`history-item ${conversationId === conversation.id ? "selected" : ""}`}\n              key={conversation.id}\n              onClick={() => void openConversation(conversation.id)}\n              title={conversation.title}\n            >\n              {conversation.title}\n            </button>\n          ))}\n        </div>
+        <div className="side-label history-heading">RIWAYAT PERCAKAPAN</div>
+        <div className="history-list">
+          {conversations.length === 0 ? (
+            <p className="history-empty">Belum ada percakapan tersimpan.</p>
+          ) : conversations.map((conversation) => (
+            <button
+              className={`history-item ${conversationId === conversation.id ? "selected" : ""}`}
+              key={conversation.id}
+              onClick={() => void openConversation(conversation.id)}
+              title={conversation.title}
+            >
+              {conversation.title}
+            </button>
+          ))}
+        </div>
         <div className="side-bottom">
           <div className="profile">
             <div className="avatar">A</div><div className="profile-copy"><strong>ORION Workspace</strong><small>Personal space</small></div><Settings2 size={16} className="profile-settings" />
@@ -134,7 +156,7 @@ export default function Home() {
       <section className="main-panel">
         <header className="topbar">
           <div className="top-left"><button className="icon-button mobile-menu" onClick={() => setSidebarOpen(true)} aria-label="Buka menu"><Menu size={19} /></button><span className="workspace-label">Workspace</span><span className="crumb">/</span><span className="current-page">New chat</span><ChevronDown size={14} className="muted-icon" /></div>
-          <div className="top-right"><span className="status-indicator" /> <span>ORION AI</span><button className="top-avatar" aria-label="Profil">A</button></div>
+          <div className="top-right"><span className="status-indicator" /> <span>ORION AI</span><a className="top-avatar" href="/login" aria-label="Masuk ke akun">A</a></div>
         </header>
         <div className={`conversation ${messages.length ? "has-messages" : ""}`}>
           {messages.length === 0 ? (
@@ -154,8 +176,7 @@ export default function Home() {
           )}
         </div>
         <div className="composer-wrap">
-          {error && <div className="error-message">{error}</div>}
-          {demo && <div className="demo-note">Mode demo · Hubungkan Core Engine untuk mengaktifkan ORION AI.</div>}
+          {error && <div className="error-message">{error}{error.includes("masuk") && <> <a href="/login">Masuk ke akun</a></>}</div>}
           <form className="composer" onSubmit={submit}>
             <textarea ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }} placeholder="Tanyakan apa saja kepada ORION..." rows={1} maxLength={12000} aria-label="Tulis pesan" />
             <div className="composer-bottom"><span className="composer-hint"><Command size={12} /> Enter untuk kirim <span className="hint-divider">·</span> Shift + Enter untuk baris baru</span><button className="send-button" type="submit" disabled={!input.trim() || busy} aria-label="Kirim pesan">{busy ? <span className="button-loader" /> : <ArrowUp size={18} />}</button></div>
