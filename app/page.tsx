@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { ArrowUp, Atom, ChevronDown, Command, Menu, MessageSquare, Plus, Search, Settings2, Sparkles, X } from "lucide-react";
+import { ArrowUp, Atom, ChevronDown, Command, Menu, MessageSquare, Plus, Settings2, Sparkles, X } from "lucide-react";
 
-type Message = { id: string; role: "user" | "assistant"; content: string };
+type Message = { id: string; role: "user" | "assistant"; content: string };\ntype Conversation = { id: string; title: string; updated_at: string };
 
 const starters = [
   { icon: "✳", title: "Jelaskan konsep sulit", detail: "Uraikan topik rumit dengan sederhana." },
@@ -17,7 +17,7 @@ export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
-  const [conversationId, setConversationId] = useState<string | null>(null);
+  const [conversationId, setConversationId] = useState<string | null>(null);\n  const [conversations, setConversations] = useState<Conversation[]>([]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [error, setError] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -29,6 +29,47 @@ export default function Home() {
       element.scrollIntoView({ behavior: "smooth", block: "end" });
     }
   }, [messages, busy]);
+
+  const loadConversations = useCallback(async () => {
+    try {
+      const response = await fetch("/api/conversations", { cache: "no-store" });
+      if (!response.ok) {
+        setConversations([]);
+        return;
+      }
+      const data = await response.json();
+      setConversations(Array.isArray(data.conversations) ? data.conversations : []);
+    } catch {
+      setConversations([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadConversations();
+  }, [loadConversations]);
+
+  async function openConversation(id: string) {
+    setError("");
+    try {
+      const response = await fetch(`/api/conversations/${id}`, { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Percakapan gagal dimuat.");
+
+      setConversationId(id);
+      setMessages(
+        (data.messages as Array<{ id: string; role: "user" | "assistant"; content: string }>).map(
+          (message) => ({
+            id: message.id,
+            role: message.role,
+            content: message.content,
+          }),
+        ),
+      );
+      setSidebarOpen(false);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Percakapan gagal dimuat.");
+    }
+  }
 
   async function send(text = input) {
     const value = text.trim();
@@ -81,7 +122,7 @@ export default function Home() {
         <button className="new-chat" onClick={reset}><Plus size={17} /> Percakapan baru <span>⌘ K</span></button>
         <div className="side-label">RUANG KERJA</div>
         <button className="nav-item active"><MessageSquare size={16} /> Chat <span className="nav-dot" /></button>
-        <button className="nav-item" onClick={() => setError("Fitur pencarian percakapan akan tersedia setelah penyimpanan riwayat diaktifkan.")}><Search size={16} /> Cari percakapan</button>
+        <div className="side-label history-heading">RIWAYAT PERCAKAPAN</div>\n        <div className="history-list">\n          {conversations.length === 0 ? (\n            <p className="history-empty">Belum ada percakapan tersimpan.</p>\n          ) : conversations.map((conversation) => (\n            <button\n              className={`history-item ${conversationId === conversation.id ? "selected" : ""}`}\n              key={conversation.id}\n              onClick={() => void openConversation(conversation.id)}\n              title={conversation.title}\n            >\n              {conversation.title}\n            </button>\n          ))}\n        </div>
         <div className="side-bottom">
           <div className="profile">
             <div className="avatar">A</div><div className="profile-copy"><strong>ORION Workspace</strong><small>Personal space</small></div><Settings2 size={16} className="profile-settings" />
