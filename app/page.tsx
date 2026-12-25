@@ -6,12 +6,6 @@ import { ArrowUp, Atom, ChevronDown, Command, Menu, MessageSquare, Plus, Search,
 
 type Message = { id: string; role: "user" | "assistant"; content: string };
 
-function createMessageId(): string {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-    return crypto.randomUUID();
-  }
-  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-}
 const starters = [
   { icon: "✳", title: "Jelaskan konsep sulit", detail: "Uraikan topik rumit dengan sederhana." },
   { icon: "⌘", title: "Bantu sebuah proyek", detail: "Ubah ide menjadi langkah yang nyata." },
