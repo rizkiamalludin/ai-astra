@@ -4,7 +4,7 @@ import { createSupabaseServerClient } from "@/database/supabase/server";
 export const runtime = "nodejs";
 
 export async function GET(
-  request: NextRequest,
+  request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
   try {
