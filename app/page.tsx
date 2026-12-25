@@ -17,7 +17,7 @@ export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
-  const [demo, setDemo] = useState<boolean | null>(null);
+  const [conversationId, setConversationId] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [error, setError] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -42,11 +42,11 @@ export default function Home() {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next.map(({ role, content }) => ({ role, content })) }),
+        body: JSON.stringify({\n          messages: next.map(({ role, content }) => ({ role, content })),\n          conversationId,\n        }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Terjadi kesalahan.");
-      setDemo(Boolean(data.demo));
+      if (typeof data.conversationId === "string") {\n        setConversationId(data.conversationId);\n      }
       setMessages((current) => [...current, { id: crypto.randomUUID(), role: "assistant", content: data.reply }]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Permintaan gagal. Coba lagi.");
@@ -64,7 +64,7 @@ export default function Home() {
   function reset() {
     setMessages([]);
     setError("");
-    setDemo(null);
+    setConversationId(null);
     setSidebarOpen(false);
     inputRef.current?.focus();
   }
