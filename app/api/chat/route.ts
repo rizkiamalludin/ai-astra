@@ -10,6 +10,7 @@ import {
 } from "@/database/repositories/chat.repository";
 import { getActiveMemories } from "@/database/repositories/memory.repository";
 import { createSupabaseServerClient } from "@/database/supabase/server";
+import type { UserMemory } from "@/memory/memory-manager";
 
 export const runtime = "nodejs";
 
@@ -103,7 +104,7 @@ export async function POST(request: Request) {
     );
   }
 
-  let memories;
+  let memories: UserMemory[];
   try {
     memories = await getActiveMemories(supabase, userId);
   } catch {
