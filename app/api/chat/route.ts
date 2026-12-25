@@ -8,6 +8,7 @@ import {
   insertUsageLog,
   touchConversation,
 } from "@/database/repositories/chat.repository";
+import { getActiveMemories } from "@/database/repositories/memory.repository";
 import { createSupabaseServerClient } from "@/database/supabase/server";
 
 export const runtime = "nodejs";
@@ -44,20 +45,21 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "ID percakapan tidak valid." }, { status: 400 });
   }
 
-  let supabase;
-  let user;
+  let supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>;
+  let userId: string;
 
   try {
     supabase = await createSupabaseServerClient();
     const auth = await supabase.auth.getUser();
-    user = auth.data.user;
 
-    if (auth.error || !user) {
+    if (auth.error || !auth.data.user) {
       return NextResponse.json(
         { error: "Silakan masuk untuk menggunakan ORION AI.", code: "AUTH_REQUIRED" },
         { status: 401 },
       );
     }
+
+    userId = auth.data.user.id;
   } catch {
     return NextResponse.json(
       { error: "Autentikasi belum dikonfigurasi. Hubungkan project Supabase ORION." },
@@ -69,11 +71,7 @@ export async function POST(request: Request) {
 
   try {
     if (typeof requestedConversationId === "string") {
-      const existing = await findConversation(
-        supabase,
-        user.id,
-        requestedConversationId,
-      );
+      const existing = await findConversation(supabase, userId, requestedConversationId);
 
       if (!existing) {
         return NextResponse.json({ error: "Percakapan tidak ditemukan." }, { status: 404 });
@@ -85,7 +83,7 @@ export async function POST(request: Request) {
       conversationId = (
         await createConversation(
           supabase,
-          user.id,
+          userId,
           firstUserMessage?.content ?? "Percakapan baru",
         )
       ).id;
@@ -94,7 +92,7 @@ export async function POST(request: Request) {
     const lastMessage = messages[messages.length - 1];
     await insertMessage(supabase, {
       conversationId,
-      userId: user.id,
+      userId,
       role: "user",
       content: lastMessage.content,
     });
@@ -105,14 +103,24 @@ export async function POST(request: Request) {
     );
   }
 
+  let memories;
+  try {
+    memories = await getActiveMemories(supabase, userId);
+  } catch {
+    memories = [];
+  }
+
   const startedAt = Date.now();
   let result;
 
   try {
-    result = await runOrion(messages);
+    result = await runOrion(messages, memories);
   } catch {
     return NextResponse.json(
-      { error: "Mesin AI gagal memproses pesan. Periksa konfigurasi provider dan coba lagi." },
+      {
+        error: "Mesin AI gagal memproses pesan. Periksa konfigurasi provider dan coba lagi.",
+        conversationId,
+      },
       { status: 502 },
     );
   }
@@ -120,16 +128,16 @@ export async function POST(request: Request) {
   try {
     await insertMessage(supabase, {
       conversationId,
-      userId: user.id,
+      userId,
       role: "assistant",
       content: result.content,
       model: result.model,
     });
 
-    await touchConversation(supabase, conversationId, user.id);
+    await touchConversation(supabase, conversationId, userId);
 
     await insertUsageLog(supabase, {
-      userId: user.id,
+      userId,
       conversationId,
       provider: process.env.ORION_MODEL_PROVIDER ?? "external",
       model: result.model,
@@ -139,7 +147,7 @@ export async function POST(request: Request) {
     }).catch(() => undefined);
   } catch {
     return NextResponse.json(
-      { error: "Jawaban dibuat, tetapi gagal disimpan ke riwayat percakapan." },
+      { error: "Jawaban dibuat, tetapi gagal disimpan ke riwayat percakapan.", conversationId },
       { status: 500 },
     );
   }
