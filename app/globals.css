@@ -103,3 +103,9 @@ button{color:inherit;cursor:pointer}
 .login-card [role="alert"]{color:#e7a99b}
 .login-card [role="status"]{color:var(--lime)}
 .error-message a{color:#f1d3a8;margin-left:6px}
+
+.history-heading{margin-top:25px}
+.history-list{display:flex;flex-direction:column;gap:4px;max-height:42vh;overflow:auto}
+.history-empty{padding:8px 10px;color:#6f796c;font-size:10px;line-height:1.5}
+.history-item{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;padding:9px 10px;border:1px solid transparent;border-radius:7px;background:transparent;color:#a7afa4;font-size:11px}
+.history-item:hover,.history-item.selected{background:#222a21;border-color:#303b2d;color:#e5ebdf}
